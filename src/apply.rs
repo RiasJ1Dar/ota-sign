@@ -108,10 +108,19 @@ where
     Ok(report)
 }
 
+/// Join a manifest path onto the install dir without letting it escape.
+///
+/// Manifest paths use `/` only; `publish` normalises them. A part that holds
+/// `\` or `:` is refused, because on Windows `..\..\x` would climb out as one
+/// "part" and `C:` or `C:\x` would replace the base outright.
 fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, Error> {
     let mut out = base.to_path_buf();
     for part in rel.split('/') {
-        if part.is_empty() || part == "." || part == ".." {
+        let bad = part.is_empty()
+            || part == "."
+            || part == ".."
+            || part.contains(['\\', ':', '\0']);
+        if bad {
             return Err(Error::Invalid(format!("bad path {rel}")));
         }
         out.push(part);
@@ -129,4 +138,35 @@ fn http_get_bytes(url: &str) -> Result<Vec<u8>, Error> {
         .read_to_end(&mut buf)
         .map_err(|e| Error::Http(e.to_string()))?;
     Ok(buf)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::safe_join;
+    use std::path::Path;
+
+    #[test]
+    fn plain_relative_paths_stay_inside() {
+        let base = Path::new("install");
+        assert_eq!(
+            safe_join(base, "bin/app.exe").unwrap(),
+            base.join("bin").join("app.exe")
+        );
+    }
+
+    #[test]
+    fn climbing_and_empty_parts_are_refused() {
+        let base = Path::new("install");
+        for rel in ["../x", "a/../x", "/abs", "a//b", "./x", ""] {
+            assert!(safe_join(base, rel).is_err(), "{rel:?} must be refused");
+        }
+    }
+
+    #[test]
+    fn windows_separators_and_drives_are_refused() {
+        let base = Path::new("install");
+        for rel in ["..\\..\\x", "a\\..\\..\\x", "C:\\Windows\\x", "C:x", "a/b:stream"] {
+            assert!(safe_join(base, rel).is_err(), "{rel:?} must be refused");
+        }
+    }
 }
