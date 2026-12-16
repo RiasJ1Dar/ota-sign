@@ -2,7 +2,7 @@
 name = "ota-sign"
 version = "0.2.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 description = "Incremental OTA updates: Ed25519-signed manifest with rollback protection and SHA-512 content-addressed blobs"
 license = "MIT"
 authors = ["Viktor Hartunh"]

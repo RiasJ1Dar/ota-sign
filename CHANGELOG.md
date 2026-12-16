@@ -22,7 +22,7 @@ Breaking: manifest format 3 and a new library API.
   replaced, so `a.exe` and `a.dll` shared one temp name).
 - `generate_keypair` never overwrites existing key files.
 - `clap` is optional behind feature `cli`, `ureq` behind `http` (default).
-- Edition 2024, MSRV 1.85.
+- Edition 2024, MSRV 1.88 (the locked `ureq` → `url` → `icu` chain needs it).
 
 ## 0.1.1
 
