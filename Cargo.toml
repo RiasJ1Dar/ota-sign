@@ -1,25 +1,60 @@
 [package]
 name = "ota-sign"
-version = "0.1.1"
-edition = "2021"
-description = "Incremental OTA: Ed25519-signed manifest and content-addressed blobs"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Incremental OTA updates: Ed25519-signed manifest with rollback protection and SHA-512 content-addressed blobs"
 license = "MIT"
+authors = ["Viktor Hartunh"]
 repository = "https://github.com/RiasJ1Dar/ota-sign"
-readme = "README.md"
-keywords = ["ota", "updates", "ed25519", "blobs"]
-categories = ["command-line-utilities", "cryptography"]
+documentation = "https://docs.rs/ota-sign"
+readme = "README.en.md"
+keywords = ["ota", "update", "ed25519", "signature", "rollback"]
+categories = ["cryptography", "command-line-utilities", "filesystem"]
+include = [
+    "/src/**",
+    "/examples/**",
+    "/tests/**",
+    "/docs/format.md",
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/README.md",
+    "/README.en.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+]
+
+[features]
+default = ["http"]
+## `apply_from_url`: fetch a channel over HTTP(S) with `ureq`.
+http = ["dep:ureq"]
+## The `ota-sign` command-line tool (`cargo install ota-sign --features cli`).
+cli = ["dep:clap"]
 
 [dependencies]
-clap = { version = "4", features = ["derive"] }
 ed25519-dalek = { version = "2", features = ["rand_core"] }
+hex = "0.4"
 rand = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 thiserror = "2"
-ureq = { version = "2.12", features = ["json"] }
-hex = "0.4"
-base64 = "0.22"
+clap = { version = "4", features = ["derive"], optional = true }
+ureq = { version = "2.12", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "ota-sign"
+path = "src/bin/ota-sign.rs"
+required-features = ["cli"]
+
+[[example]]
+name = "round_trip"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [profile.release]
 lto = true
